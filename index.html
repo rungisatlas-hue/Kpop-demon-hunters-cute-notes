@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cute Kpop Demon Hunters — Notes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Montserrat:wght@600;800&display=swap" rel="stylesheet">
+  <style>
+    /* Design pastel / cute */
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(180deg,#0b1020 0%, #07102a 100%);
+      color: #f7f9fc;
+      padding: 20px;
+    }
+    h1 { text-align: center; font-family: 'Montserrat', sans-serif; }
+    .container { max-width: 900px; margin: auto; display: grid; grid-template-columns: 1fr; gap: 20px; }
+    .card { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; backdrop-filter: blur(8px); }
+    .note-area, textarea { width: 100%; background: rgba(0,0,0,0.12); border-radius: 10px; padding: 10px; color: #fff; }
+    textarea { resize: none; min-height: 100px; }
+    .playlist-item { display: flex; align-items: center; gap: 10px; padding: 5px; background: rgba(255,255,255,0.1); border-radius: 8px; }
+    .playlist-item img { width: 50px; height: 50px; border-radius: 8px; }
+    .button { padding: 5px 10px; border-radius: 8px; background: rgba(255,255,255,0.1); color: #fff; border: none; cursor: pointer; }
+    .button:hover { background: rgba(255,255,255,0.2); }
+    .timer { font-size: 2em; text-align: center; margin: 10px 0; }
+  </style>
+</head>
+<body>
+
+<h1>Cute Kpop Demon Hunters 🌸</h1>
+
+<div class="container">
+
+  <!-- Notes / Journal -->
+  <div class="card">
+    <h2>Notes / Journal</h2>
+    <textarea id="editor" placeholder="Écris tes notes ici…"></textarea>
+    <div style="margin-top:5px;">
+      <button class="button" id="save-btn">Sauvegarder</button>
+      <span id="saved-status">Jamais</span>
+    </div>
+  </div>
+
+  <!-- Playlist -->
+  <div class="card">
+    <h2>Playlist Kpop 🎧</h2>
+    <div id="playlist">
+      <div class="playlist-item">
+        <img src="https://images.unsplash.com/photo-1526178611807-342a4d3f1d9a?q=80&w=80&auto=format&fit=crop" alt="cover">
+        <span>Moonlight Chase</span>
+        <button class="button">Play</button>
+      </div>
+      <div class="playlist-item">
+        <img src="https://images.unsplash.com/photo-1545235617-9465d1a9f6b1?q=80&w=80&auto=format&fit=crop" alt="cover">
+        <span>Neon Petal</span>
+        <button class="button">Play</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Timer Pomodoro -->
+  <div class="card">
+    <h2>Minuteur Pomodoro ⏱️</h2>
+    <div class="timer" id="timer-display">25:00</div>
+    <div style="text-align:center;">
+      <button class="button" id="start-btn">Démarrer</button>
+      <button class="button" id="pause-btn">Pause</button>
+    </div>
+    <div style="margin-top:5px; text-align:center;">Cycles: <span id="cycles">0</span></div>
+  </div>
+
+</div>
+
+<script>
+  // Timer Pomodoro
+  let minutes = 25, seconds = 0, isRunning=false, timerInterval=null, cycles=0;
+  const display = document.getElementById('timer-display');
+  const startBtn = document.getElementById('start-btn');
+  const pauseBtn = document.getElementById('pause-btn');
+  const cyclesEl = document.getElementById('cycles');
+
+  function updateDisplay() {
+    display.textContent = String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0');
+    cyclesEl.textContent = cycles;
+  }
+
+  function tick() {
+    if(seconds===0){
+      if(minutes===0){
+        clearInterval(timerInterval);
+        isRunning=false;
+        cycles++;
+        minutes=25; seconds=0;
+        updateDisplay();
+        alert('Pause terminée 🌸');
+        return;
+      } else { minutes--; seconds=59; }
+    } else { seconds--; }
+    updateDisplay();
+  }
+
+  startBtn.addEventListener('click', ()=>{
+    if(isRunning) return;
+    isRunning=true;
+    timerInterval=setInterval(tick,1000);
+  });
+  pauseBtn.addEventListener('click', ()=>{
+    clearInterval(timerInterval); isRunning=false;
+  });
+  updateDisplay();
+
+  // Notes save
+  const editor = document.getElementById('editor');
+  const saveBtn = document.getElementById('save-btn');
+  const savedStatus = document.getElementById('saved-status');
+  const STORAGE_KEY = 'kdh_cute_notes';
+  function saveNote(){
+    const payload = { content: editor.value, date: new Date().toLocaleString() };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    savedStatus.textContent = payload.date;
+    alert('Notes sauvegardées 🌸');
+  }
+  saveBtn.addEventListener('click', saveNote);
+
+  // Load notes
+  (function load(){
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const data = JSON.parse(raw);
+      editor.value = data.content || '';
+      savedStatus.textContent = data.date || 'Avant';
+    }
+  })();
+</script>
+
+</body>
+</html>
